@@ -1,6 +1,6 @@
 variables:
-  DOCKER_IMAGE_BACKEND: "rawdaessamrou"
-  DOCKER_IMAGE_FRONTEND: "rawdaessamrou"
+  DOCKER_IMAGE_BACKEND: "rawdaessamrou/microservices-backend"
+  DOCKER_IMAGE_FRONTEND: "rawdaessamrou/microservices-frontend"
   DOCKER_TAG: "latest"
 
 
@@ -22,9 +22,7 @@ build_frontend:
     paths:
       - frontend/node_modules/
   script:
-    - cd frontend
     - CI=false npm run build
-    - npm run build
   artifacts:
     paths:
       - frontend/build/
@@ -36,7 +34,7 @@ docker_build:
   services:
     - docker:dind
   script:
-    - echo "$DOCKERHUB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "rawdaessamrou" --password-stdin
     - docker build -t $DOCKER_IMAGE_BACKEND:$DOCKER_TAG ./backend
     - docker build -t $DOCKER_IMAGE_FRONTEND:$DOCKER_TAG ./frontend
   artifacts:
