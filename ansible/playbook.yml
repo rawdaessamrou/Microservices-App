@@ -1,0 +1,42 @@
+- name: Deploy mid-project
+  hosts: devs
+  become: true
+
+  tasks:
+    - name: Ensure project directory exists
+      file:
+        path: /home/eslam/mid-project
+        state: directory
+        owner: eslam
+        group: eslam
+        mode: '0755'
+
+    - name: Copy backend folder
+      copy:
+        src: ../backend/
+        dest: /home/eslam/mid-project/backend/
+        owner: eslam
+        group: eslam
+        mode: '0755'
+
+    - name: Copy frontend folder
+      copy:
+        src: ../frontend/
+        dest: /home/eslam/mid-project/frontend/
+        owner: eslam
+        group: eslam
+        mode: '0755'
+
+    - name: Copy docker-compose.yml
+      copy:
+        src: ../docker-compose.yml
+        dest: /home/eslam/mid-project/docker-compose.yml
+        owner: eslam
+        group: eslam
+        mode: '0644'
+
+    - name: Run docker compose up
+      command: docker compose up -d
+      args:
+        chdir: /home/eslam/mid-project
+
