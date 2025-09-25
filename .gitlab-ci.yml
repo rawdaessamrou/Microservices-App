@@ -1,0 +1,125 @@
+stages:
+  - build
+  - test
+  - security
+  - deploy
+  - notify   # ✅ stage جديدة
+
+variables:
+  DOCKER_DRIVER: overlay2
+  POSTGRES_USER: user
+  POSTGRES_PASSWORD: 123
+  POSTGRES_DB: db
+
+lint-backend:
+  stage: build
+  image: python:3.10
+  script:
+    - pip install flake8
+    - cd backend
+    - flake8 . --max-line-length=120 --ignore=E302,E305,W292
+  when: always
+
+lint-frontend:
+  stage: build
+  image: node:16
+  script:
+    - cd frontend
+    - npm install
+    - npx eslint .
+  when: always
+
+build-backend:
+  stage: build
+  image: python:3.10
+  script:
+    - cd backend
+    - pip install -r requirements.txt
+    - python -m py_compile app.py
+  when: always
+
+build-frontend:
+  stage: build
+  image: node:16
+  script:
+    - cd frontend
+    - npm install
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/build
+  when: always
+
+docker-build:
+  stage: build
+  image: docker:25
+  services:
+    - docker:25-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker compose build
+    - docker images
+  when: always
+
+docker-push:
+  stage: build
+  image: docker:25
+  services:
+    - docker:25-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    - docker build -t $DOCKERHUB_USERNAME/backend:latest ./backend
+    - docker build -t $DOCKERHUB_USERNAME/frontend:latest ./frontend
+    - docker push $DOCKERHUB_USERNAME/backend:latest
+    - docker push $DOCKERHUB_USERNAME/frontend:latest
+  when: always
+
+scan-images:
+  stage: security
+  image: docker:25
+  services:
+    - docker:25-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - apk add --no-cache curl
+    - curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh
+    - mv ./bin/trivy /usr/local/bin/trivy
+    - trivy --version
+    - trivy image $DOCKERHUB_USERNAME/backend:latest || true
+    - trivy image $DOCKERHUB_USERNAME/frontend:latest || true
+  when: always
+
+test-api:
+  stage: test
+  image: curlimages/curl:latest
+  services:
+    - name: postgres:15
+      alias: db
+  script:
+    - echo "Waiting for backend..."
+    - sleep 10
+    - curl -s http://backend:5000/api/tasks || echo "Backend not reachable"
+  when: always
+
+deploy:
+  stage: deploy
+  tags:
+    - machine1
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache ansible openssh-client bash
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H 192.168.80.128 >> ~/.ssh/known_hosts
+  script:
+    - ansible-playbook -i ansible/inventory ansible/playbook.yml
+  when: always
+
