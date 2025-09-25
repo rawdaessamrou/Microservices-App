@@ -5,38 +5,38 @@
   tasks:
     - name: Ensure project directory exists
       file:
-        path: /home/eslam/mid-project
+        path: /home/rawda/mid-project
         state: directory
-        owner: eslam
-        group: eslam
+        owner: rawda
+        group: rawda
         mode: '0755'
 
     - name: Copy backend folder
       copy:
         src: ../backend/
-        dest: /home/eslam/mid-project/backend/
-        owner: eslam
-        group: eslam
+        dest: /home/rawda/mid-project/backend/
+        owner: rawda
+        group: rawda
         mode: '0755'
 
     - name: Copy frontend folder
       copy:
         src: ../frontend/
-        dest: /home/eslam/mid-project/frontend/
-        owner: eslam
-        group: eslam
+        dest: /home/rawda/mid-project/frontend/
+        owner: rawda
+        group: rawda
         mode: '0755'
 
     - name: Copy docker-compose.yml
       copy:
         src: ../docker-compose.yml
-        dest: /home/eslam/mid-project/docker-compose.yml
-        owner: eslam
-        group: eslam
+        dest: /home/rawda/mid-project/docker-compose.yml
+        owner: rawda
+        group: rawda
         mode: '0644'
 
     - name: Run docker compose up
       command: docker compose up -d
       args:
-        chdir: /home/eslam/mid-project
+        chdir: /home/rawda/mid-project
 
