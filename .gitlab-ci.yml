@@ -129,7 +129,7 @@ deploy_staging:
     - rm -rf backend/.venv frontend/node_modules
   script:
     - echo "🟡 Testing SSH connection..."
-    - ssh rawda@192.168.1.12 "echo '🟢 SSH OK!' && docker --version"
+    - ssh rawda@10.0.2.15 "echo '🟢 SSH OK!' && docker --version"
     - echo "🚀 Running Ansible playbook..."
     - script -q -c "ansible-playbook -vvv -i inventory deploy.yml"
     - echo "✅ Deployment finished successfully!"
