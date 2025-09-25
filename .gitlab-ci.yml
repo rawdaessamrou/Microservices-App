@@ -113,6 +113,9 @@ docker_frontend:
 deploy_staging:
   stage: deploy
   image: python:3.10-bullseye  
+  tags:
+    - docker
+
   variables:
     ANSIBLE_HOST_KEY_CHECKING: "False"
   before_script:
