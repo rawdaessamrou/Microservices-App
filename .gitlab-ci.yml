@@ -1,6 +1,6 @@
 variables:
-  DOCKER_IMAGE_BACKEND: "rawdaessamrou/microservices-backend"
-  DOCKER_IMAGE_FRONTEND: "rawdaessamrou/microservices-frontend"
+  DOCKER_IMAGE_BACKEND: "rawdaessamrou/backend"
+  DOCKER_IMAGE_FRONTEND: "rawdaessamrou/frontend"
   DOCKER_TAG: "latest"
 
 
